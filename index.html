@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caffeine Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #FEF3E2 0%, #FAE8D4 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .header-icon {
+            font-size: 40px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        
+        input, select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #D97706;
+        }
+        
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #1d4ed8;
+        }
+        
+        button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+        
+        .status-card {
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        
+        .status-safe {
+            background: #ecfdf5;
+            border-color: #10b981;
+        }
+        
+        .status-moderate {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+        
+        .status-high {
+            background: #fed7aa;
+            border-color: #f97316;
+        }
+        
+        .status-excessive {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+        
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        
+        .item-details {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .remove-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        .remove-btn:hover {
+            background: #fecaca;
+        }
+        
+        .recommendations {
+            background: #f3e8ff;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendations li {
+            padding: 8px 0;
+            color: #6b21a8;
+            font-size: 14px;
+        }
+        
+        .recommendations li:before {
+            content: "• ";
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .add-section {
+            background: #eff6ff;
+        }
+        
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #4b5563;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">☕</div>
+            <div>
+                <h1>Caffeine Calculator</h1>
+                <p class="subtitle">Track your daily caffeine intake and get personalized recommendations</p>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="section">
+            <h2 class="section-title">Your Profile</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" value="70" min="30" max="200">
+                </div>
+                <div class="form-group">
+                    <label for="age">Age Group</label>
+                    <select id="age">
+                        <option value="adult">Adult (18+)</option>
+                        <option value="adolescent">Adolescent (12-17)</option>
+                        <option value="child">Child (<12)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sensitivity">Sensitivity</label>
+                    <select id="sensitivity">
+                        <option value="low">Low (tolerant)</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="high">High (sensitive)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label style="margin-bottom: 10px;">
+                        <input type="checkbox" id="pregnant"> Pregnant
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Consumption Section -->
+        <div class="section add-section">
+            <h2 class="section-title">Add Caffeine Consumption</h2>
+            <div class="form-grid">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="item">Select Item</label>
+                    <select id="item">
+                        <option value="">Choose an item...</option>
+                        <option value="95">Brewed Coffee (8oz) - 95mg</option>
+                        <option value="63">Espresso (1 shot) - 63mg</option>
+                        <option value="200">Cold Brew (8oz) - 200mg</option>
+                        <option value="60">Instant Coffee (8oz) - 60mg</option>
+                        <option value="47">Black Tea (8oz) - 47mg</option>
+                        <option value="28">Green Tea (8oz) - 28mg</option>
+                        <option value="80">Energy Drink (8oz) - 80mg</option>
+                        <option value="34">Cola (12oz) - 34mg</option>
+                        <option value="23">Dark Chocolate (1oz) - 23mg</option>
+                        <option value="30">Coffee Ice Cream (1/2 cup) - 30mg</option>
+                        <option value="200">Pre-Workout Supplement - 200mg</option>
+                        <option value="130">Pain Reliever (2 tablets) - 130mg</option>
+                        <option value="custom">Custom Amount</option>
+                    </select>
+                </div>
+                <div class="form-group" id="customAmountGroup" style="display: none;">
+                    <label for="customAmount">Custom Amount (mg)</label>
+                    <input type="number" id="customAmount" placeholder="Enter mg">
+                </div>
+                <div class="form-group">
+                    <label for="time">Time Consumed</label>
+                    <input type="time" id="time">
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button onclick="addItem()" id="addBtn">Add Item</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Status Section -->
+        <div id="statusCard" class="status-card status-safe">
+            <h2 class="section-title">Current Status</h2>
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-label">Active Caffeine</div>
+                    <div class="stat-value" id="currentCaffeine">0</div>
+                    <div class="stat-label">mg</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Daily Total</div>
+                    <div class="stat-value" id="totalConsumed">0</div>
+                    <div class="stat-label">mg</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Safe Limit</div>
+                    <div class="stat-value" id="safeLimit">400</div>
+                    <div class="stat-label">mg</div>
+                </div>
+            </div>
+            <div style="margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span id="statusMessage" style="font-size: 14px; font-weight: 600;">Well within safe limits</span>
+                    <span id="percentage" style="font-size: 14px; font-weight: 600;">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 0%; background: #10b981;"></div>
+                </div>
+            </div>
+            <div class="info-badge">
+                <span>🕐</span>
+                <span>Estimated clearance: <strong id="clearanceTime">N/A</strong></span>
+            </div>
+        </div>
+
+        <!-- Consumed Items Section -->
+        <div id="itemsSection" class="section" style="display: none;">
+            <h2 class="section-title">Today's Consumption</h2>
+            <div id="itemsList" class="item-list"></div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <div class="recommendations">
+            <h2 class="section-title" style="color: #6b21a8;">Personalized Recommendations</h2>
+            <ul id="recommendations">
+                <li>Start tracking your caffeine intake to understand your daily patterns</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let consumedItems = [];
+        
+        // Set current time as default
+        document.getElementById('time').value = new Date().toTimeString().slice(0,5);
+        
+        // Show/hide custom amount field
+        document.getElementById('item').addEventListener('change', function() {
+            const customGroup = document.getElementById('customAmountGroup');
+            customGroup.style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+        
+        // Update calculations when profile changes
+        ['weight', 'age', 'sensitivity', 'pregnant'].forEach(id => {
+            const element = document.getElementById(id);
+            element.addEventListener('change', updateStatus);
+        });
+        
+        function getSafeLimit() {
+            const age = document.getElementById('age').value;
+            const pregnant = document.getElementById('pregnant').checked;
+            
+            if (pregnant) return 200;
+            if (age === 'adolescent') return 100;
+            if (age === 'child') return 0;
+            return 400;
+        }
+        
+        function addItem() {
+            const itemSelect = document.getElementById('item');
+            const timeInput = document.getElementById('time');
+            const customAmount = document.getElementById('customAmount');
+            
+            if (!itemSelect.value || !timeInput.value) {
+                alert('Please select an item and time');
+                return;
+            }
+            
+            let amount, name;
+            if (itemSelect.value === 'custom') {
+                amount = parseInt(customAmount.value);
+                if (!amount || amount <= 0) {
+                    alert('Please enter a valid amount');
+                    return;
+                }
+                name = `Custom (${amount}mg)`;
+            } else {
+                amount = parseInt(itemSelect.value);
+                name = itemSelect.options[itemSelect.selectedIndex].text;
+            }
+            
+            const [hours, minutes] = timeInput.value.split(':');
+            const time = new Date();
+            time.setHours(parseInt(hours), parseInt(minutes), 0);
+            
+            consumedItems.push({
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                time: time
+            });
+            
+            // Reset form
+            itemSelect.value = '';
+            customAmount.value = '';
+            document.getElementById('customAmountGroup').style.display = 'none';
+            
+            updateDisplay();
+        }
+        
+        function removeItem(id) {
+            consumedItems = consumedItems.filter(item => item.id !== id);
+            updateDisplay();
+        }
+        
+        function calculateCurrentCaffeine() {
+            const halfLifeHours = 5;
+            const now = new Date();
+            let total = 0;
+            
+            consumedItems.forEach(item => {
+                const hoursPassed = (now - item.time) / (1000 * 60 * 60);
+                if (hoursPassed >= 0) {
+                    total += item.amount * Math.pow(0.5, hoursPassed / halfLifeHours);
+                }
+            });
+            
+            return Math.round(total);
+        }
+        
+        function calculateTotalConsumed() {
+            return consumedItems.reduce((sum, item) => sum + item.amount, 0);
+        }
+        
+        function predictClearanceTime() {
+            const current = calculateCurrentCaffeine();
+            if (current < 10) return "Caffeine cleared";
+            
+            const halfLifeHours = 5;
+            const hoursToTenth = halfLifeHours * Math.log2(current / 10);
+            const clearanceTime = new Date(new Date().getTime() + hoursToTenth * 60 * 60 * 1000);
+            
+            return clearanceTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function getStatus(current, limit) {
+            const sensitivity = document.getElementById('sensitivity').value;
+            const factors = { high: 0.5, normal: 1.0, low: 1.5 };
+            const adjustedLimit = limit * factors[sensitivity];
+            
+            if (current < adjustedLimit * 0.5) {
+                return { level: 'safe', color: '#10b981', message: 'Well within safe limits' };
+            } else if (current < adjustedLimit * 0.75) {
+                return { level: 'moderate', color: '#f59e0b', message: 'Moderate caffeine level' };
+            } else if (current < adjustedLimit) {
+                return { level: 'high', color: '#f97316', message: 'Approaching recommended limit' };
+            } else {
+                return { level: 'excessive', color: '#ef4444', message: 'Exceeds recommended limit' };
+            }
+        }
+        
+        function updateRecommendations(current, total, limit) {
+            const recommendations = [];
+            const sensitivity = document.getElementById('sensitivity').value;
+            const pregnant = document.getElementById('pregnant').checked;
+            
+            if (current > limit * 0.8) {
+                recommendations.push('Consider avoiding more caffeine today to stay within safe limits');
+            }
+            if (current > 50) {
+                recommendations.push('Avoid caffeine for at least 6 hours before bedtime for better sleep');
+            }
+            if (sensitivity === 'high') {
+                recommendations.push('As a sensitive individual, consider lower-caffeine alternatives like green tea');
+            }
+            if (total === 0) {
+                recommendations.push('Start tracking your caffeine intake to understand your daily patterns');
+            }
+            if (pregnant) {
+                recommendations.push('Limit caffeine to 200mg/day during pregnancy as recommended by health guidelines');
+            }
+            
+            const recList = document.getElementById('recommendations');
+            recList.innerHTML = recommendations.map(rec => `<li>${rec}</li>`).join('');
+        }
+        
+        function updateStatus() {
+            const current = calculateCurrentCaffeine();
+            const total = calculateTotalConsumed();
+            const limit = getSafeLimit();
+            const status = getStatus(current, limit);
+            const percentage = Math.min((current / limit) * 100, 100);
+            
+            // Update displays
+            document.getElementById('currentCaffeine').textContent = current;
+            document.getElementById('totalConsumed').textContent = total;
+            document.getElementById('safeLimit').textContent = limit;
+            document.getElementById('percentage').textContent = percentage.toFixed(0) + '%';
+            document.getElementById('statusMessage').textContent = status.message;
+            document.getElementById('clearanceTime').textContent = predictClearanceTime();
+            
+            // Update progress bar
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percentage + '%';
+            progressFill.style.background = status.color;
+            
+            // Update status card
+            const statusCard = document.getElementById('statusCard');
+            statusCard.className = 'status-card status-' + status.level;
+            
+            // Update recommendations
+            updateRecommendations(current, total, limit);
+        }
+        
+        function updateDisplay() {
+            // Show/hide items section
+            const itemsSection = document.getElementById('itemsSection');
+            itemsSection.style.display = consumedItems.length > 0 ? 'block' : 'none';
+            
+            // Display items
+            const itemsList = document.getElementById('itemsList');
+            const now = new Date();
+            
+            itemsList.innerHTML = consumedItems
+                .sort((a, b) => b.time - a.time)
+                .map(item => {
+                    const hoursSince = (now - item.time) / (1000 * 60 * 60);
+                    const remaining = hoursSince >= 0 ? 
+                        Math.round(item.amount * Math.pow(0.5, hoursSince / 5)) : 
+                        item.amount;
+                    
+                    return `
+                        <div class="item">
+                            <div class="item-info">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-details">
+                                    ${item.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • 
+                                    ${hoursSince >= 0 ? `${remaining}mg remaining` : 'Not yet consumed'}
+                                </div>
+                            </div>
+                            <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+                        </div>
+                    `;
+                }).join('');
+            
+            updateStatus();
+        }
+        
+        // Update every minute
+        setInterval(updateStatus, 60000);
+        
+        // Initial update
+        updateStatus();
+    </script>
+</body>
+</html>
